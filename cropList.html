@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title data-i18n="title_app">Smart Farming</title>
+    <script src="https://cdn.tailwindcss.com">
+        // Add translations for new features
+        translations.en.take_photo_success = "Photo captured! Processing pest identification...";
+        translations.en.upload_image_success = "Image uploaded! Processing pest identification...";
+        translations.en.take_photo_error = "Error accessing camera";
+
+        translations.tl.take_photo_success = "Nakuha ang larawan! Pinoproseso ang pagkilala ng peste...";
+        translations.tl.upload_image_success = "Na-upload ang larawan! Pinoproseso ang pagkilala ng peste...";
+        translations.tl.take_photo_error = "Error sa pag-access ng camera";
+
+        translations.es.take_photo_success = "¡Foto capturada! Procesando identificación de plagas...";
+        translations.es.upload_image_success = "¡Imagen subida! Procesando identificación de plagas...";
+        translations.es.take_photo_error = "Error al acceder a la cámara";
+    </script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f7fa;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #cropsListView {
+            position: relative;
+            top: 0;
+        }
+
+        .app-container {
+            max-width: 420px;
+            margin: 0 auto;
+            height: 100vh;
+            background: white;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-item.active {
+            color: #4CAF50;
+        }
+
+        .crop-card {
+            transition: all 0.3s ease;
+        }
+
+        .crop-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .language-selector {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+
+        .addBtn-con button {
+            background-color: #4CAF50;
+            padding: .5rem .3rem;
+            width: 120px;
+            color: #f5f7fa;
+            font-weight: 600;
+        }
+
+        .crops-text {
+            font-size: 0.68rem;
+        }
+
+
+
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div class="app-container relative">
+        <!-- Header -->
+        <header class="bg-green-600 text-white p-4 shadow-md">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i data-feather="sun" class="w-6 h-6"></i>
+                    <h1 data-i18n="header_title" class="text-xl font-bold">Smart Farming</h1>
+                </div>
+                <button id="languageBtn" class="p-1 rounded-full bg-green-700">
+                    <i data-feather="globe" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Language Selector (hidden by default) -->
+        <div id="languageMenu" class="language-selector absolute top-16 right-4 z-50 rounded-lg shadow-lg p-3 hidden">
+            <p data-i18n="select_language" class="text-sm font-medium mb-2 text-gray-700">Select Language</p>
+            <div class="space-y-2">
+                <button class="lang-button block w-full text-left px-3 py-1 rounded hover:bg-gray-100">English</button>
+                <button class="lang-button block w-full text-left px-3 py-1 rounded hover:bg-gray-100">Tagalog</button>
+                <button class="lang-button block w-full text-left px-3 py-1 rounded hover:bg-gray-100">Español</button>
+            </div>
+        </div>
+
+        <!-- Crops List View -->
+                <div id="cropsListView" class="p-4 ">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 data-i18n="philippine_crops" class="text-lg font-semibold">Philippine Crops</h2>
+                        <button id="back-Dashboard" class="text-green-600 text-sm font.medium" 
+                            data-i18n="back">Back</button>
+                    </div>
+                    <div class="bg-white rounded-xl shadow overflow-hidden">
+                        <div class="divide-y divide-gray-200">
+                            <div class="p-4 flex items-center justify-between">
+                                <div class="flex">
+                                    <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-3">
+                                    <i data-feather="sun" class="text-yellow-600"></i>
+                                </div>
+                                <div class="text-con">
+                                    <p data-i18n="crop_corn">Corn</p>
+                                    <p data-i18n="best_planted_corn" class="crops-text text-gray-500">Best planted:
+                                        June-August</p>
+                                </div>
+                                </div>
+
+                                <div class="addBtn-con crops-text ">
+                                    <button class="rounded-xl">+ Add To Crops</button>
+                                </div>
+                            </div>
+                            <div class="p-4 flex items-center justify-between">
+                                <div class="flex">
+                                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                    <i data-feather="leaf" class="text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p data-i18n="crop_rice">Rice</p>
+                                    <p data-i18n="best_planted_rice" class="crops-text text-gray-500">Best planted:
+                                        May-November</p>
+                                </div>
+                                </div>
+                                <div class="addBtn-con crops-text ">
+                                    <button class="rounded-xl">+ Add To Crops</button>
+                                </div>
+                            </div>
+                            <div class="p-4 flex items-center justify-between">
+                                <div class="flex">
+                                    <div class="w-10 h-10 bg-red-100 rounded-full flex items centered justify-center mr-3">
+                                    <i data-feather="droplet" class="text-red-600"></i>
+                                </div>
+                                <div>
+                                    <p data-i18n="crop_tomatoes">Tomatoes</p>
+                                    <p data-i18n="best_planted_tomatoes" class="crops-text text-gray-500">Best planted:
+                                        October-January</p>
+                                </div>
+                                </div>
+                                <div class="addBtn-con crops-text ">
+                                    <button class="rounded-xl">+ Add To Crops</button>
+                                </div>
+                            </div>
+                            <div class="p-4 flex items-center justify-between">
+                                <div class="flex">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items centered justify-center mr-3">
+                                    <i data-feather="cloud-rain" class="text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <p data-i18n="crop_eggplant">Eggplant</p>
+                                    <p data-i18n="best_planted_eggplant" class="crops-text text-gray-500">Best planted:
+                                        June-September</p>
+                                </div>
+                                </div>
+                                <div class="addBtn-con crops-text ">
+                                    <button class="rounded-xl">+ Add To Crops</button>
+                                </div>
+                            </div>
+                            <div class="p-4 flex items-center justify-between">
+                                <div class="flex">
+                                    <div
+                                    class="w-10 h-10 bg-purple-100 rounded-full flex items centered justify-center mr-3">
+                                    <i data-feather="zap" class="text-purple-600"></i>
+                                </div>
+                                <div>
+                                    <p data-i18n="crop_sweet_potato">Sweet Potato</p>
+                                    <p data-i18n="best_planted_sweet_potato" class="crops-text text-gray-500">Best planted:
+                                        Year-round</p>
+                                </div>
+                                </div>
+                                <div class="addBtn-con crops-text ">
+                                    <button class="rounded-xl">+ Add To Crops</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+        <!-- Bottom Navigation
+        <div class="bottom-nav flex justify-around items-center py-3">
+            <button class="nav-item active flex flex-col items-center" onclick="showView('dashboard')">
+                <i data-feather="home" class="w-5 h-5"></i>
+                <span data-i18n="nav_home" class="crops-text mt-1">Home</span>
+            </button>
+            <button class="nav-item flex flex-col items-center" onclick="showView('calendar')">
+                <i data-feather="calendar" class="w-5 h-5"></i>
+                <span data-i18n="nav_calendar" class="crops-text mt-1">Calendar</span>
+            </button>
+            <button class="nav-item flex flex-col items-center" onclick="showView('pest')">
+                <i data-feather="camera" class="w-5 h-5"></i>
+                <span data-i18n="nav_pest" class="crops-text mt-1">Pest ID</span>
+            </button>
+            <button class="nav-item flex flex-col items-center" onclick="showView('market')">
+                <i data-feather="shield" class="w-5 h-5"></i>
+                <span data-i18n="nav_market" class="crops-text mt-1">Market</span>
+            </button>
+        </div> -->
+    </div>
+
+    
+
+    <script>
+        AOS.init();
+        feather.replace();
+
+            // JavaScript: redirect to previous page on click
+  document.getElementById("back-Dashboard").addEventListener("click", function() {
+    window.history.back();
+  })
+
+        
+</script>
+
+
+
+</body>
+
+</html>
